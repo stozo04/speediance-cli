@@ -4,26 +4,25 @@ Developer-facing brief for working **on** `speediance-cli` (a single-binary Go
 CLI for the unofficial Speediance / Gym Monster cloud API). For *using* the CLI
 from an agent see `docs/MACHINE_CONTRACT.md`; for the design contract see `GOAL.md`.
 
-## MANDATORY — ClawHub security standards
+## ClawHub security standards
 
-Before changing anything that touches **credential handling, configuration
+Before changing anything that touches credential handling, configuration
 resolution, environment/`.env` loading, file writes, network calls, logging
-output, or `SKILL.md`**, and before **publishing the skill to ClawHub**, you MUST
-read and follow `.claude/CLAWHUB_STANDARDS.md`.
-
-Read the local standards in full; their rules and pre-publish checklist are binding.
-Pin every new security behavior with an immutable regression test as described there.
+output, or `SKILL.md`, and before publishing the skill to ClawHub, read
+`.claude/CLAWHUB_STANDARDS.md` in full and follow its rules and pre-publish
+checklist: ClawHub's security scan rejects a skill that breaks them. Pin every new
+security behavior with a regression test as described there.
 
 Read [.claude/CLAWHUB_STANDARDS.md](../.claude/CLAWHUB_STANDARDS.md).
 
-## MANDATORY — shared CLI conventions
+## Shared CLI conventions
 
 `speediance-cli` shares its config/auth/credential layer design with its sibling
 `google-health-cli`. The cross-repo invariants for that layer (per-user/non-roaming
 secret locations, `0600`/`0700` perms, advertised==actual, conservative migration,
 `.env` no-inject, …) live in `.claude/CLI_CONVENTIONS.md`, committed **byte-identical**
 in both repos. Changes go through the shared agent process so both copies stay in sync —
-do not edit one repo's copy unilaterally. Read the local copy in full in every harness.
+do not edit one repo's copy unilaterally. Read the local copy in full before changing that layer.
 
 Read [.claude/CLI_CONVENTIONS.md](../.claude/CLI_CONVENTIONS.md).
 
@@ -49,11 +48,11 @@ guided rowing, the `today` array, …). See its `README.md` for an index.
   test fixtures (e.g. the genuine `940759` data embedded in tests) are the committed,
   CI-visible source of truth. This folder is a convenience, never a dependency.
 
-## PR gate — guard tests are mandatory and immutable
+## PR gate and guard tests
 
 A PR may not be opened or merged unless `go build ./... && go vet ./... && go test -race ./...`
-pass and `gofmt -l` is clean. This is **enforced, not advisory**: CI
-(`.github/workflows/ci.yml`) runs build + `go test -race` + lint on every `pull_request`.
+pass and `gofmt -l` is clean; CI (`.github/workflows/ci.yml`) runs build + `go test -race` +
+lint on every `pull_request`.
 
 The **negative-assertion guard tests** — every test named in the SPD cells of
 `.claude/CLI_CONVENTIONS.md` (§0, §1, §3, §5, §7, §9) **plus**
@@ -68,8 +67,7 @@ behavior ships with its guard in the **same** PR (see `.claude/CLAWHUB_STANDARDS
 ## Commits & releases
 
 Commit subjects follow [Conventional Commits](https://www.conventionalcommits.org)
-(`feat:`, `fix:`, `docs:`, `test:`, `chore:`) — this is **load-bearing, not cosmetic**.
-release-please keeps a `chore(main): release X.Y.Z` PR open and picks the version from
+(`feat:`, `fix:`, `docs:`, `test:`, `chore:`), because release-please keeps a `chore(main): release X.Y.Z` PR open and picks the version from
 commit types; merging that PR tags `vX.Y.Z`, and GoReleaser builds the binaries and the GitHub
 Release notes by **grouping commit subjects** (`feat:` → Features, `fix:` → Bug fixes, else →
 Other changes; `docs:`/`test:`/`chore:` excluded) plus a static install footer — there is **no
